@@ -1,0 +1,86 @@
+name: Publish Jepsen Images
+
+on:
+  schedule:
+    - cron: "15 0 * * 0" # every Sunday at 00:15
+  workflow_dispatch:
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+  JEPSEN_VERSION: 0.3.16
+
+jobs:
+  publish-jepsen-images:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: checkout jepsen-docker
+        uses: actions/checkout@v7
+
+      - name: Build Jepsen Images
+        run: |
+          cd $GITHUB_WORKSPACE/bin
+          ./docker-build.sh
+      - name: List Docker Images
+        run: |
+          echo Built docker images:
+          docker images
+
+      - name: Login to Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag Images
+        run: |
+          docker tag jepsen-setup   ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-setup:${{ env.JEPSEN_VERSION }}
+          docker tag jepsen-node    ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-node:${{ env.JEPSEN_VERSION }}
+          docker tag jepsen-control ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-control:${{ env.JEPSEN_VERSION }}
+          echo Tagged docker images:
+          docker images
+
+      - name: Push jepsen-setup Image
+        if: ${{ always() }}
+        run: |
+          docker push -q ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-setup:${{ env.JEPSEN_VERSION }}
+
+      - name: Push jepsen-node Image
+        if: ${{ always() }}
+        run: |
+          docker push -q ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-node:${{ env.JEPSEN_VERSION }}
+
+      - name: Push jepsen-control Image
+        if: ${{ always() }}
+        run: |
+          docker push -q ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-control:${{ env.JEPSEN_VERSION }}
+
+      - name: Delete Untagged jepsen-setup Images
+        if: ${{ always() }}
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: "jepsen-docker/jepsen-setup"
+          package-type: "container"
+          delete-only-untagged-versions: "true"
+
+      - name: Delete Untagged jepsen-node Images
+        if: ${{ always() }}
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: "jepsen-docker/jepsen-node"
+          package-type: "container"
+          delete-only-untagged-versions: "true"
+
+      - name: Delete Untagged jepsen-control Images
+        if: ${{ always() }}
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: "jepsen-docker/jepsen-control"
+          package-type: "container"
+          delete-only-untagged-versions: "true"
