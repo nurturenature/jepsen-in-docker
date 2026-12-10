@@ -1,11 +1,7 @@
 # See https://salsa.debian.org/jgoerzen/docker-debian-base
 # See https://hub.docker.com/r/jgoerzen/debian-base-standard
 FROM jgoerzen/debian-base-minimal AS debian-addons
-FROM debian:trixie-slim AS jepsen-setup
-
-LABEL org.opencontainers.image.source=https://github.com/nurturenature/jepsen-docker
-LABEL org.opencontainers.image.description="Docker image for Jepsen setup node"
-LABEL org.opencontainers.image.licenses=Apache-2.0
+FROM debian:trixie-slim AS jepsen-setup-node
 
 COPY --from=debian-addons /usr/local/preinit/ /usr/local/preinit/
 COPY --from=debian-addons /usr/local/bin/ /usr/local/bin/
@@ -31,12 +27,14 @@ RUN apt-get -qy update && \
     apt-get -qy install openssh-client
 
 # setup script to be called by setup step in compose
-ADD ./jepsen-setup.sh /usr/local/bin/jepsen-setup.sh
-RUN chmod +x /usr/local/bin/jepsen-setup.sh
+ADD ./jepsen-setup-node.sh /usr/local/bin/jepsen-setup-node.sh
+RUN chmod +x /usr/local/bin/jepsen-setup-node.sh
 
-# mark the version of Jepsen installed in this image
+# include the version of Jepsen installed in this image
+# inclusion of `date` forces each build to be a unique image,
+# which will force ghcr.io to treat it as a new package
 ARG JEPSEN_VERSION=0.3.16
 RUN mkdir -p /opt/jepsen
-RUN echo "${JEPSEN_VERSION}" > /opt/jepsen/VERSION
+RUN echo "${JEPSEN_VERSION} on `date --utc`" > /opt/jepsen/VERSION
 
 CMD ["/usr/local/bin/boot-debian-base"]

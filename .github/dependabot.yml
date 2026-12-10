@@ -7,8 +7,8 @@ updates:
 
   - package-ecosystem: "docker"
     directories:
-      - "/jepsen-control"
-      - "/jepsen-node"
-      - "/jepsen-setup"
+      - "/jepsen-control-node"
+      - "/jepsen-db-node"
+      - "/jepsen-setup-node"
     schedule:
       interval: "weekly"

@@ -23,26 +23,26 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Delete jepsen-setup Images
+      - name: Delete jepsen-setup-node Images
         if: ${{ always() }}
         uses: actions/delete-package-versions@v5
         with:
-          package-name: "jepsen-docker/jepsen-setup"
+          package-name: "jepsen-in-docker/jepsen-setup-node"
           package-type: "container"
           min-versions-to-keep: 0
 
-      - name: Delete jepsen-node Images
+      - name: Delete jepsen-db-node Images
         if: ${{ always() }}
         uses: actions/delete-package-versions@v5
         with:
-          package-name: "jepsen-docker/jepsen-node"
+          package-name: "jepsen-in-docker/jepsen-db-node"
           package-type: "container"
           min-versions-to-keep: 0
 
-      - name: Delete jepsen-control Images
+      - name: Delete jepsen-control-node Images
         if: ${{ always() }}
         uses: actions/delete-package-versions@v5
         with:
-          package-name: "jepsen-docker/jepsen-control"
+          package-name: "jepsen-in-docker/jepsen-control-node"
           package-type: "container"
           min-versions-to-keep: 0

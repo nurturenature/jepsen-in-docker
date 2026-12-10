@@ -19,7 +19,7 @@ jobs:
       packages: write
 
     steps:
-      - name: checkout jepsen-docker
+      - name: checkout jepsen-in-docker
         uses: actions/checkout@v7
 
       - name: Build Jepsen Images
@@ -40,47 +40,47 @@ jobs:
 
       - name: Tag Images
         run: |
-          docker tag jepsen-setup   ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-setup:${{ env.JEPSEN_VERSION }}
-          docker tag jepsen-node    ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-node:${{ env.JEPSEN_VERSION }}
-          docker tag jepsen-control ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-control:${{ env.JEPSEN_VERSION }}
+          docker tag jepsen-setup-node   ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-setup-node:${{ env.JEPSEN_VERSION }}
+          docker tag jepsen-db-node    ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-db-node:${{ env.JEPSEN_VERSION }}
+          docker tag jepsen-control-node ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-control-node:${{ env.JEPSEN_VERSION }}
           echo Tagged docker images:
           docker images
 
-      - name: Push jepsen-setup Image
+      - name: Push jepsen-setup-node Image
         if: ${{ always() }}
         run: |
-          docker push -q ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-setup:${{ env.JEPSEN_VERSION }}
+          docker push -q ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-setup-node:${{ env.JEPSEN_VERSION }}
 
-      - name: Push jepsen-node Image
+      - name: Push jepsen-db-node Image
         if: ${{ always() }}
         run: |
-          docker push -q ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-node:${{ env.JEPSEN_VERSION }}
+          docker push -q ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-db-node:${{ env.JEPSEN_VERSION }}
 
-      - name: Push jepsen-control Image
+      - name: Push jepsen-control-node Image
         if: ${{ always() }}
         run: |
-          docker push -q ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-control:${{ env.JEPSEN_VERSION }}
+          docker push -q ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jepsen-control-node:${{ env.JEPSEN_VERSION }}
 
-      - name: Delete Untagged jepsen-setup Images
+      - name: Delete Untagged jepsen-setup-node Images
         if: ${{ always() }}
         uses: actions/delete-package-versions@v5
         with:
-          package-name: "jepsen-docker/jepsen-setup"
+          package-name: "jepsen-in-docker/jepsen-setup-node"
           package-type: "container"
           delete-only-untagged-versions: "true"
 
-      - name: Delete Untagged jepsen-node Images
+      - name: Delete Untagged jepsen-db-node Images
         if: ${{ always() }}
         uses: actions/delete-package-versions@v5
         with:
-          package-name: "jepsen-docker/jepsen-node"
+          package-name: "jepsen-in-docker/jepsen-db-node"
           package-type: "container"
           delete-only-untagged-versions: "true"
 
-      - name: Delete Untagged jepsen-control Images
+      - name: Delete Untagged jepsen-control-node Images
         if: ${{ always() }}
         uses: actions/delete-package-versions@v5
         with:
-          package-name: "jepsen-docker/jepsen-control"
+          package-name: "jepsen-in-docker/jepsen-control-node"
           package-type: "container"
           delete-only-untagged-versions: "true"

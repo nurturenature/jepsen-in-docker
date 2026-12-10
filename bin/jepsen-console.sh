@@ -3,5 +3,5 @@
 docker exec \
        -i \
        -t \
-       jepsen-control \
+       jepsen-control-node \
        bash

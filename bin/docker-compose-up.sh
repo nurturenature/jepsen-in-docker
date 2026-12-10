@@ -3,7 +3,7 @@ set -e
 
 # use docker-build.sh built local images,
 # or GitHub Container Registry images:
-#   - export JEPSEN_REGISTRY="ghcr.io/nurturenature/jepsen-docker/"
+#   - export JEPSEN_REGISTRY="ghcr.io/nurturenature/jepsen-in-docker/"
 #   - export JEPSEN_VERSION="0.3.16"
 
 docker compose \
@@ -15,4 +15,4 @@ docker compose \
 docker ps --format="table {{.Names}}\t{{.Image}}\t{{.Status}}"
 
 echo
-echo "A full jepsen-control and jepsen-nodes cluster is up and available"
+echo "A full jepsen-control-node and jepsen-db-nodes cluster is up and available"

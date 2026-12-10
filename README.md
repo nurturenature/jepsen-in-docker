@@ -9,8 +9,8 @@ It's design:
 - focuses on creating fully featured images
 - accepts that such images are large
   - Debian using `systemd`
-  - `jepsen-control` contains all packages needed by Jepsen's Control node
-  - `jepsen-node` contains
+  - `jepsen-control-node` contains all packages needed by Jepsen's Control node
+  - `jepsen-db-node` contains
     - `jepsen.os.debian` packages
     - Nemeses
       - build clock tools
@@ -28,7 +28,7 @@ Images can be built locally, or images are published:
 - published at:
 
   ```bash
-  export JEPSEN_REGISTRY="ghcr.io/nurturenature/jepsen-docker/"
+  export JEPSEN_REGISTRY="ghcr.io/nurturenature/jepsen-in-docker/"
   export JEPSEN_VERSION="0.3.16"
   ```
 
@@ -38,7 +38,7 @@ Images can be built locally, or images are published:
 
 ```bash
 # use published Jepsen images from the registry
-export JEPSEN_REGISTRY="ghcr.io/nurturenature/jepsen-docker/"
+export JEPSEN_REGISTRY="ghcr.io/nurturenature/jepsen-in-docker/"
 export JEPSEN_VERSION="0.3.16"
 
 # docker shell scripts
@@ -94,7 +94,7 @@ cd bin
 ARG JEPSEN_REGISTRY
 ARG JEPSEN_VERSION
 
-FROM ${JEPSEN_REGISTRY:-}jepsen-control:${JEPSEN_VERSION}
+FROM ${JEPSEN_REGISTRY:-}jepsen-control-node:${JEPSEN_VERSION}
 
 WORKDIR /jepsen
 RUN git clone -b main --depth 1 --single-branch https://github.com/me/MyDB.git
@@ -112,7 +112,7 @@ RUN lein deps
 ARG JEPSEN_REGISTRY
 ARG JEPSEN_VERSION
 
-FROM ${JEPSEN_REGISTRY:-}jepsen-node:${JEPSEN_VERSION}
+FROM ${JEPSEN_REGISTRY:-}jepsen-db-node:${JEPSEN_VERSION}
 
 WORKDIR /jepsen
 RUN git clone -b main --depth 1 --single-branch https://github.com/me/MyClient.git
@@ -133,7 +133,7 @@ Running a test on the Control node:
 docker exec \
        -t \
        -w $myTestDir \
-       jepsen-control \
+       jepsen-control-node \
        bash -c "source /root/.bashrc && cd $myTestDir && lein run test --workload ..."
 ```
 
@@ -144,7 +144,7 @@ docker exec \
 docker exec \
        -t \
        -w $myTestDir \
-       jepsen-control \
+       jepsen-control-node \
        bash -c "source /root/.bashrc && cd $myTestDir && lein run serve"
 
 # launch web browser with the URI for the webserver running on Control node

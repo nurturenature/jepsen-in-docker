@@ -1,10 +1,10 @@
 [Unit]
-Description=Jepsen Setup
+Description=Jepsen Control Node setup
 After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/jepsen-setup.sh
+ExecStart=/usr/local/bin/jepsen-control-node.sh
 RemainAfterExit=yes
 
 [Install]

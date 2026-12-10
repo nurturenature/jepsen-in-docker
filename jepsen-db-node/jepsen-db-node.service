@@ -4,7 +4,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/jepsen-setup.sh
+ExecStart=/usr/local/bin/jepsen-db-node.sh
 RemainAfterExit=yes
 
 [Install]
